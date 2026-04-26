@@ -1,0 +1,51 @@
+DONE
+scaletestapp-7f7f9969c5-86sxx   1/1   Running   0               2m54s
+scaletestapp-7f7f9969c5-bnkpl   1/1   Running   0               114s
+scaletestapp-7f7f9969c5-7nkmj   29m   15Mi   
+scaletestapp-7f7f9969c5-86sxx   50m   24Mi   
+scaletestapp-7f7f9969c5-bnkpl   7m    6Mi    
+--- T+26*15s = 390s ---
+13:47:24
+scaletestapp   Deployment/scaletestapp   memory: 77%/80%   1     10    3     8m25s
+scaletestapp-7f7f9969c5-7nkmj   1/1   Running   1 (3m10s ago)   8m25s
+scaletestapp-7f7f9969c5-86sxx   1/1   Running   0               3m10s
+scaletestapp-7f7f9969c5-bnkpl   1/1   Running   0               2m10s
+scaletestapp-7f7f9969c5-7nkmj   29m   15Mi   
+scaletestapp-7f7f9969c5-86sxx   50m   24Mi   
+scaletestapp-7f7f9969c5-bnkpl   7m    6Mi    
+--- T+27*15s = 405s ---
+13:47:40
+scaletestapp   Deployment/scaletestapp   memory: 77%/80%   1     10    3     8m40s
+scaletestapp-7f7f9969c5-7nkmj   1/1   Running   1 (3m25s ago)   8m40s
+scaletestapp-7f7f9969c5-86sxx   1/1   Running   0               3m25s
+scaletestapp-7f7f9969c5-bnkpl   1/1   Running   0               2m25s
+scaletestapp-7f7f9969c5-7nkmj   29m   15Mi   
+scaletestapp-7f7f9969c5-86sxx   50m   24Mi   
+scaletestapp-7f7f9969c5-bnkpl   7m    6Mi    
+--- T+28*15s = 420s ---
+13:47:55
+scaletestapp   Deployment/scaletestapp   memory: 77%/80%   1     10    3     8m55s
+scaletestapp-7f7f9969c5-7nkmj   1/1   Running   1 (3m40s ago)   8m55s
+scaletestapp-7f7f9969c5-86sxx   1/1   Running   0               3m40s
+scaletestapp-7f7f9969c5-bnkpl   1/1   Running   0               2m40s
+scaletestapp-7f7f9969c5-7nkmj   29m   15Mi   
+scaletestapp-7f7f9969c5-86sxx   50m   24Mi   
+scaletestapp-7f7f9969c5-bnkpl   7m    6Mi    
+--- T+29*15s = 435s ---
+13:48:10
+scaletestapp   Deployment/scaletestapp   memory: 77%/80%   1     10    3     9m11s
+scaletestapp-7f7f9969c5-7nkmj   1/1   Running   1 (3m56s ago)   9m11s
+scaletestapp-7f7f9969c5-86sxx   1/1   Running   0               3m56s
+scaletestapp-7f7f9969c5-bnkpl   1/1   Running   0               2m56s
+scaletestapp-7f7f9969c5-7nkmj   15m   14Mi   
+scaletestapp-7f7f9969c5-86sxx   25m   23Mi   
+scaletestapp-7f7f9969c5-bnkpl   4m    7Mi    
+--- T+30*15s = 450s ---
+13:48:26
+scaletestapp   Deployment/scaletestapp   memory: 75%/80%   1     10    3     9m26s
+scaletestapp-7f7f9969c5-7nkmj   1/1   Running   1 (4m11s ago)   9m26s
+scaletestapp-7f7f9969c5-86sxx   1/1   Running   0               4m11s
+scaletestapp-7f7f9969c5-bnkpl   1/1   Running   0               3m11s
+scaletestapp-7f7f9969c5-7nkmj   15m   14Mi   
+scaletestapp-7f7f9969c5-86sxx   25m   23Mi   
+scaletestapp-7f7f9969c5-bnkpl   4m    7Mi    

@@ -1,0 +1,25 @@
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Claude
+.claude/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# draw.io backups
+*.bkp
+*.drawio.bkp
+
+# Учебные материалы (исходный HTML с курса)
+Проектная-работа-8-спринт.html
+Проектная-работа-8-спринт_files/

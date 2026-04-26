@@ -1,0 +1,253 @@
+<mxfile host="app.diagrams.net" modified="2026-04-26T13:00:00.000Z" agent="Claude" version="24.0.0" type="device">
+  <diagram name="InsureTech_containers_event-driven" id="containers-event-driven">
+    <mxGraphModel dx="2400" dy="1700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2400" pageHeight="1700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- TITLE -->
+        <mxCell id="title" value="InsureTech — Container Diagram (C4) — Event-Driven (to-be)&#10;Изменения подсвечены оранжевым; новые контейнеры — фиолетовым" style="text;html=1;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="600" y="10" width="1200" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- ===== USERS ===== -->
+        <mxCell id="user" value="Клиент&#10;[Person]&#10;&#10;Покупатель страховых&#10;продуктов" style="shape=umlActor;html=1;fillColor=#08427B;strokeColor=#073B6F;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="120" y="120" width="80" height="120" as="geometry" />
+        </mxCell>
+
+        <!-- ===== SYSTEM BOUNDARY ===== -->
+        <mxCell id="systemBoundary" value="InsureTech (программная система)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#0B3D62;dashed=1;fontSize=14;fontStyle=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="280" y="80" width="1660" height="1280" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Web App ===== -->
+        <mxCell id="webapp" value="Web Application&#10;[Container: SPA / React]&#10;&#10;Интерфейс покупки и&#10;управления страховками" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1168BD;strokeColor=#0B5394;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="320" y="160" width="220" height="110" as="geometry" />
+        </mxCell>
+
+        <!-- ===== core-app ===== -->
+        <mxCell id="coreApp" value="core-app&#10;[Container: Backend service]&#10;&#10;Оформление страховок,&#10;ведение жизненного цикла полиса.&#10;Хранит локальную реплику&#10;каталога продуктов." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1168BD;strokeColor=#0B5394;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="600" y="380" width="240" height="160" as="geometry" />
+        </mxCell>
+
+        <mxCell id="coreAppDB" value="core-app DB&#10;[PostgreSQL]&#10;&#10;Полисы, заявки,&#10;локальная реплика&#10;продуктов." style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#1168BD;strokeColor=#0B5394;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="630" y="600" width="180" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- Outbox table (highlighted change) -->
+        <mxCell id="coreOutbox" value="outbox&#10;(таблица в&#10;core-app DB)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#E69138;fontColor=#000000;fontSize=10;dashed=0;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="850" y="620" width="120" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Outbox publisher (new container) -->
+        <mxCell id="coreOutboxPublisher" value="core-app outbox-publisher&#10;[Container: Worker]&#10;&#10;Читает outbox в TX,&#10;публикует события&#10;в Kafka, помечает&#10;как published" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#9673A6;strokeColor=#6A3A95;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="600" y="780" width="240" height="120" as="geometry" />
+        </mxCell>
+
+        <!-- ===== client-info ===== -->
+        <mxCell id="clientInfo" value="client-info&#10;[Container: Backend service]&#10;&#10;Управление клиентскими&#10;данными" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1168BD;strokeColor=#0B5394;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="320" y="380" width="220" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="clientInfoDB" value="client-info DB&#10;[PostgreSQL]" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#1168BD;strokeColor=#0B5394;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="350" y="540" width="160" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- ===== ins-comp-settlement ===== -->
+        <mxCell id="settlement" value="ins-comp-settlement&#10;[Container: Backend service]&#10;&#10;Формирование реестра&#10;оформленных страховок,&#10;расчёты со страховыми.&#10;Хранит локальную реплику&#10;каталога продуктов." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1168BD;strokeColor=#0B5394;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="380" width="240" height="180" as="geometry" />
+        </mxCell>
+
+        <mxCell id="settlementDB" value="settlement DB&#10;[PostgreSQL]&#10;&#10;Реестр, локальная&#10;реплика продуктов,&#10;состояние расчётов." style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#1168BD;strokeColor=#0B5394;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="600" width="180" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- ===== ins-product-aggregator ===== -->
+        <mxCell id="aggregator" value="ins-product-aggregator&#10;[Container: Backend service]&#10;&#10;ИЗМЕНЕНИЕ: per-company&#10;independent poller для&#10;каждой страховой;&#10;нормализует продукты,&#10;публикует события&#10;через Outbox." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1168BD;strokeColor=#0B5394;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1500" y="380" width="240" height="180" as="geometry" />
+        </mxCell>
+
+        <!-- aggregator DB - new -->
+        <mxCell id="aggregatorDB" value="aggregator DB&#10;[PostgreSQL] — НОВАЯ&#10;&#10;Нормализованный каталог&#10;продуктов по компаниям&#10;(источник правды для&#10;продуктовых событий)." style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#9673A6;strokeColor=#6A3A95;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1530" y="600" width="180" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- aggregator outbox table -->
+        <mxCell id="aggrOutbox" value="outbox&#10;(таблица&#10;в aggregator DB)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#E69138;fontColor=#000000;fontSize=10;dashed=0;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1750" y="620" width="120" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- aggregator outbox-publisher - new -->
+        <mxCell id="aggrOutboxPublisher" value="aggregator outbox-publisher&#10;[Container: Worker]&#10;&#10;Читает outbox в TX,&#10;публикует события&#10;ProductUpdated в Kafka." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#9673A6;strokeColor=#6A3A95;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1500" y="780" width="240" height="120" as="geometry" />
+        </mxCell>
+
+        <!-- ===== KAFKA - new ===== -->
+        <mxCell id="kafka" value="Apache Kafka&#10;(Yandex Managed Service for Apache Kafka)&#10;[Event Streaming Platform] — НОВЫЙ КОНТЕЙНЕР&#10;&#10;RF=3, min.insync.replicas=2, acks=all,&#10;Schema Registry (Avro/Protobuf)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#9673A6;strokeColor=#6A3A95;fontColor=#FFFFFF;fontSize=12;fontStyle=1;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="600" y="950" width="1140" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- Topic: products.events -->
+        <mxCell id="topicProducts" value="topic: products.events&#10;&#10;ProductUpdated, ProductRemoved&#10;ключ партиции = productId" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6A3A95;fontColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="640" y="1010" width="320" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Topic: policies.events -->
+        <mxCell id="topicPolicies" value="topic: policies.events&#10;&#10;PolicyIssued, PolicyCancelled,...&#10;ключ партиции = policyId" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6A3A95;fontColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="1010" width="320" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Schema Registry note -->
+        <mxCell id="schemaReg" value="Schema Registry&#10;(Avro / Protobuf,&#10;backward-compatible&#10;evolution)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6A3A95;fontColor=#000000;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1360" y="1010" width="220" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- DLQ topics -->
+        <mxCell id="dlq" value="DLQ topics:&#10;products.events.dlq&#10;policies.events.dlq" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6A3A95;fontColor=#000000;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1600" y="1010" width="120" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- ===== EXTERNAL SYSTEMS - insurance companies ===== -->
+        <mxCell id="extBoundary" value="Внешние страховые компании (5, и +5 в перспективе)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#999999;dashed=1;fontSize=12;fontStyle=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="2000" y="120" width="340" height="700" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ins1" value="Страховая компания 1&#10;[External System]&#10;REST API: products" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#777777;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="2030" y="160" width="280" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="ins2" value="Страховая компания 2 [External System]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#777777;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="2030" y="240" width="280" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ins3" value="Страховая компания 3 [External System]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#777777;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="2030" y="300" width="280" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ins4" value="Страховая компания 4 [External System]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#777777;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="2030" y="360" width="280" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ins5" value="Страховая компания 5 [External System]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#777777;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="2030" y="420" width="280" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="insN" value="Страховая компания 6...10 (планируются) [External System]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#cccccc;strokeColor=#777777;fontColor=#000000;fontSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="2030" y="500" width="280" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ===== EDGES ===== -->
+        <!-- User -> WebApp -->
+        <mxCell id="eUserWeb" value="HTTPS" style="endArrow=classic;html=1;fontSize=10;" edge="1" parent="1" source="user" target="webapp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- WebApp -> core-app -->
+        <mxCell id="eWebCore" value="REST/JSON&#10;[покупка полиса]" style="endArrow=classic;html=1;fontSize=10;" edge="1" parent="1" source="webapp" target="coreApp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- WebApp -> client-info -->
+        <mxCell id="eWebClient" value="REST/JSON&#10;[данные клиента]" style="endArrow=classic;html=1;fontSize=10;" edge="1" parent="1" source="webapp" target="clientInfo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- core-app -> coreAppDB (regular write of policy + outbox row in same TX) -->
+        <mxCell id="eCoreDB" value="JDBC&#10;policy + outbox row&#10;в одной транзакции" style="endArrow=classic;html=1;strokeColor=#E69138;fontSize=10;fontStyle=1;" edge="1" parent="1" source="coreApp" target="coreAppDB">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- coreOutboxPublisher -> coreAppDB (read outbox) -->
+        <mxCell id="ePubReadOutbox" value="SELECT/UPDATE outbox&#10;(в TX, mark published)" style="endArrow=classic;html=1;strokeColor=#E69138;fontSize=10;dashed=1;" edge="1" parent="1" source="coreOutboxPublisher" target="coreAppDB">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- coreOutboxPublisher -> Kafka topic policies -->
+        <mxCell id="ePubProduce" value="Produce&#10;PolicyIssued&#10;(acks=all)" style="endArrow=classic;html=1;strokeColor=#82B366;strokeWidth=2;fontSize=10;fontStyle=1;" edge="1" parent="1" source="coreOutboxPublisher" target="topicPolicies">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- aggregator -> aggregator DB (TX write product + outbox) -->
+        <mxCell id="eAggDB" value="JDBC&#10;product + outbox row&#10;в одной транзакции" style="endArrow=classic;html=1;strokeColor=#E69138;fontSize=10;fontStyle=1;" edge="1" parent="1" source="aggregator" target="aggregatorDB">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- aggrOutboxPublisher -> aggregator DB -->
+        <mxCell id="eAggPubReadOutbox" value="SELECT/UPDATE outbox" style="endArrow=classic;html=1;strokeColor=#E69138;fontSize=10;dashed=1;" edge="1" parent="1" source="aggrOutboxPublisher" target="aggregatorDB">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- aggrOutboxPublisher -> Kafka topic products -->
+        <mxCell id="eAggPubProduce" value="Produce&#10;ProductUpdated&#10;(acks=all)" style="endArrow=classic;html=1;strokeColor=#82B366;strokeWidth=2;fontSize=10;fontStyle=1;" edge="1" parent="1" source="aggrOutboxPublisher" target="topicProducts">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- aggregator -> insurance companies (per-company poller) -->
+        <mxCell id="eAggIns1" value="REST poll&#10;(индивидуальное расписание,&#10;Circuit Breaker, Retry, Timeout)" style="endArrow=classic;html=1;dashed=1;fontSize=9;" edge="1" parent="1" source="aggregator" target="ins1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eAggIns2" style="endArrow=classic;html=1;dashed=1;" edge="1" parent="1" source="aggregator" target="ins2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eAggIns3" style="endArrow=classic;html=1;dashed=1;" edge="1" parent="1" source="aggregator" target="ins3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eAggIns4" style="endArrow=classic;html=1;dashed=1;" edge="1" parent="1" source="aggregator" target="ins4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eAggIns5" style="endArrow=classic;html=1;dashed=1;" edge="1" parent="1" source="aggregator" target="ins5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eAggInsN" style="endArrow=classic;html=1;dashed=1;strokeColor=#999999;" edge="1" parent="1" source="aggregator" target="insN">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- core-app -> client-info (existing REST) -->
+        <mxCell id="eCoreClient" value="REST/JSON&#10;[карточка клиента]" style="endArrow=classic;html=1;fontSize=10;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="coreApp" target="clientInfo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- core-app consumes products.events -->
+        <mxCell id="eCoreConsumeProducts" value="Consume&#10;ProductUpdated/Removed&#10;(idempotent upsert&#10;в локальную реплику)" style="endArrow=classic;html=1;strokeColor=#82B366;strokeWidth=2;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="topicProducts" target="coreApp">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="800" y="800" />
+              <mxPoint x="800" y="700" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- settlement consumes products.events -->
+        <mxCell id="eSettleConsumeProducts" value="Consume&#10;ProductUpdated/Removed" style="endArrow=classic;html=1;strokeColor=#82B366;strokeWidth=2;fontSize=10;" edge="1" parent="1" source="topicProducts" target="settlement">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- settlement consumes policies.events -->
+        <mxCell id="eSettleConsumePolicies" value="Consume&#10;PolicyIssued&#10;(заменяет ночной&#10;REST-запрос в core-app)" style="endArrow=classic;html=1;strokeColor=#82B366;strokeWidth=2;fontSize=10;fontStyle=1;" edge="1" parent="1" source="topicPolicies" target="settlement">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- settlement -> settlement DB -->
+        <mxCell id="eSettleDB" value="JDBC" style="endArrow=classic;html=1;fontSize=10;" edge="1" parent="1" source="settlement" target="settlementDB">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- client-info -> clientInfoDB -->
+        <mxCell id="eClientDB" value="JDBC" style="endArrow=classic;html=1;fontSize=10;" edge="1" parent="1" source="clientInfo" target="clientInfoDB">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ============== REMOVED INTERACTIONS (struck-out) ============== -->
+        <mxCell id="removedTitle" value="❌ УБРАНО (было в текущей архитектуре):&#10;&#10;1) core-app  ⟶  ins-product-aggregator  (REST poll каждые 15 мин)&#10;2) ins-comp-settlement  ⟶  ins-product-aggregator  (REST poll раз в сутки)&#10;3) ins-comp-settlement  ⟶  core-app  (REST раз в сутки за полисами дня)&#10;4) ins-product-aggregator  ⟶  5 страховых СИНХРОННЫЙ FAN-OUT в момент запроса от потребителя&#10;&#10;✅ ЗАМЕНЕНО НА:&#10;1, 2 → подписку на топик products.events  (Kafka, через Outbox)&#10;3 → подписку на топик policies.events  (Kafka, через Outbox)&#10;4 → независимый per-company poller с Circuit Breaker, нормализация → outbox → Kafka" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;fontColor=#000000;fontSize=11;align=left;verticalAlign=top;spacingLeft=12;spacingTop=12;" vertex="1" parent="1">
+          <mxGeometry x="320" y="1180" width="1400" height="170" as="geometry" />
+        </mxCell>
+
+        <!-- ============== LEGEND ============== -->
+        <mxCell id="legend" value="ЛЕГЕНДА&#10;&#10;[Container] — синий — существующий контейнер InsureTech&#10;[Container] — фиолетовый — НОВЫЙ контейнер (Kafka, outbox-publishers, aggregator DB)&#10;[Person]    — тёмно-синий — пользователь&#10;[External System] — серый — внешняя страховая компания&#10;Оранжевая рамка — изменения, связанные с Transactional Outbox&#10;━━ обычная REST-связь&#10;━━ зелёная — Kafka produce/consume&#10;┄┄ пунктир — асинхронный/опросный канал" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=10;align=left;verticalAlign=top;spacingLeft=10;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="1780" y="850" width="540" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- ============== Transactional Outbox decision note ============== -->
+        <mxCell id="outboxNote" value="ПОЧЕМУ TRANSACTIONAL OUTBOX&#10;&#10;Альтернативы:&#10; • Dual write (core-app пишет в БД и в Kafka напрямую) — риск рассинхрона при сбое между двумя записями.&#10; • CDC (Debezium на WAL) — снимает dual-write, но требует логических слотов репликации, тяжелее в эксплуатации, чувствителен к схеме.&#10;&#10;Outbox даёт:&#10; • атомарность бизнес-данных и события в одной БД-транзакции;&#10; • at-least-once доставку с естественными idempotency-ключами (eventId);&#10; • минимум новых компонентов и явный путь миграции.&#10;&#10;ГДЕ ПРИМЕНЯЕМ&#10; • core-app — события PolicyIssued (и др. domain events жизненного цикла полиса).&#10; • ins-product-aggregator — события ProductUpdated/ProductRemoved.&#10; • ins-comp-settlement — outbox НЕ нужен (только потребитель)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontColor=#000000;fontSize=11;align=left;verticalAlign=top;spacingLeft=12;spacingTop=12;" vertex="1" parent="1">
+          <mxGeometry x="1780" y="120" width="540" height="380" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

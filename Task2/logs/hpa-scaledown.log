@@ -1,0 +1,15 @@
+=== SCALE-DOWN PHASE ===
+started: 13:49:25
+13:49:25 | scaletestapp   Deployment/scaletestapp   memory: 75%/80%   1     10    3     10m | pods=3 | mem=44Mi total
+13:49:36 | scaletestapp   Deployment/scaletestapp   memory: 75%/80%   1     10    3     10m | pods=3 | mem=44Mi total
+13:49:46 | scaletestapp   Deployment/scaletestapp   memory: 75%/80%   1     10    3     10m | pods=3 | mem=44Mi total
+13:49:56 | scaletestapp   Deployment/scaletestapp   memory: 75%/80%   1     10    3     10m | pods=3 | mem=44Mi total
+13:50:07 | scaletestapp   Deployment/scaletestapp   memory: 75%/80%   1     10    3     11m | pods=3 | mem=44Mi total
+13:50:17 | scaletestapp   Deployment/scaletestapp   memory: 61%/80%   1     10    3     11m | pods=3 | mem=36Mi total
+13:50:27 | scaletestapp   Deployment/scaletestapp   memory: 61%/80%   1     10    3     11m | pods=3 | mem=36Mi total
+13:50:38 | scaletestapp   Deployment/scaletestapp   memory: 61%/80%   1     10    3     11m | pods=3 | mem=36Mi total
+13:50:48 | scaletestapp   Deployment/scaletestapp   memory: 61%/80%   1     10    3     11m | pods=3 | mem=36Mi total
+13:50:58 | scaletestapp   Deployment/scaletestapp   memory: 61%/80%   1     10    3     11m | pods=3 | mem=36Mi total
+13:51:09 | scaletestapp   Deployment/scaletestapp   memory: 61%/80%   1     10    3     12m | pods=3 | mem=36Mi total
+13:51:19 | scaletestapp   Deployment/scaletestapp   memory: 61%/80%   1     10    3     12m | pods=3 | mem=36Mi total
+13:51:29 | scaletestapp   Deployment/scaletestapp   memory: 61%/80%   1     10    3     12m | pods=3 | mem=36Mi total

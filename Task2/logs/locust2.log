@@ -1,0 +1,6 @@
+[2026-04-26 13:43:42,957] DESKTOP-BUREGHM/INFO/locust.main: Starting Locust 2.43.4
+[2026-04-26 13:43:42,959] DESKTOP-BUREGHM/INFO/locust.main: Run time limit set to 240 seconds
+[2026-04-26 13:43:42,961] DESKTOP-BUREGHM/INFO/locust.runners: Ramping to 800 users at a rate of 50.00 per second
+[2026-04-26 13:43:58,057] DESKTOP-BUREGHM/INFO/locust.runners: All users spawned: {"WebsiteUser": 800} (800 total users)
+[2026-04-26 13:47:42,469] DESKTOP-BUREGHM/INFO/locust.main: --run-time limit reached, shutting down
+[2026-04-26 13:47:42,625] DESKTOP-BUREGHM/INFO/locust.main: Shutting down (exit code 1)

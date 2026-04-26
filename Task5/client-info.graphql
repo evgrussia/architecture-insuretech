@@ -1,0 +1,245 @@
+# =====================================================================
+# client-info — GraphQL Schema (SDL)
+# Эквивалент REST API сервиса управления клиентскими данными,
+# описанного Swagger-контрактом v1.0.0.
+#
+# Полностью покрывает три REST-операции:
+#   GET /clients/{id}            → query.client(id) с выборкой ядра
+#   GET /clients/{id}/documents  → query.client(id).documents
+#   GET /clients/{id}/relatives  → query.client(id).relatives
+#
+# Все три могут быть получены одним сетевым запросом /graphql.
+# =====================================================================
+
+
+# ----------------------------------------------------------------------
+# СКАЛЯРЫ
+# ----------------------------------------------------------------------
+
+"""ISO-8601 дата без времени (например, `2025-04-26`)."""
+scalar Date
+
+
+# ----------------------------------------------------------------------
+# ENUM'ы (типизация ранее «строковых» полей REST)
+# ----------------------------------------------------------------------
+
+"""Тип документа клиента."""
+enum DocumentType {
+  PASSPORT
+  INTERNATIONAL_PASSPORT
+  DRIVING_LICENSE
+  INN
+  SNILS
+  BIRTH_CERTIFICATE
+  INSURANCE_POLICY
+  OTHER
+}
+
+"""Тип родственной связи."""
+enum RelationType {
+  SPOUSE
+  PARENT
+  CHILD
+  SIBLING
+  GRANDPARENT
+  GRANDCHILD
+  OTHER
+}
+
+"""Тип контакта."""
+enum ContactType {
+  PHONE
+  EMAIL
+  TELEGRAM
+  WHATSAPP
+}
+
+"""Тип адреса."""
+enum AddressType {
+  REGISTRATION
+  RESIDENCE
+  POSTAL
+}
+
+
+# ----------------------------------------------------------------------
+# КОРНЕВОЙ ЗАПРОС (Query Root)
+# ----------------------------------------------------------------------
+
+type Query {
+  """
+  Получить клиента по ID.
+  Покрывает REST-операции:
+    • `GET /clients/{id}`             — выборка только ядра (`id`, `name`, `age`)
+    • `GET /clients/{id}/documents`   — добавление поля `documents { ... }`
+    • `GET /clients/{id}/relatives`   — добавление поля `relatives { ... }`
+  Все три могут быть запрошены одним вызовом или по отдельности.
+  """
+  client(id: ID!): Client
+
+  """
+  Поиск клиентов с фильтром и cursor-based пагинацией.
+  Расширение поверх REST: эквивалент потребовал бы отдельный эндпоинт.
+  """
+  clients(
+    filter: ClientFilter
+    page: PageInput = { limit: 20 }
+  ): ClientConnection!
+}
+
+
+# ----------------------------------------------------------------------
+# ОСНОВНЫЕ ТИПЫ
+# ----------------------------------------------------------------------
+
+"""
+Клиент.
+
+В реальной карточке — до 500 атрибутов; в схеме они разбиты на
+смысловые блоки и связанные сущности. Потребитель выбирает только
+то, что нужно для своего сценария — это и решает заявленную проблему
+«огромная карточка vs много мелких REST-эндпоинтов».
+"""
+type Client {
+  # ===== ядро (1:1 с REST-типом Client) =====
+  id: ID!
+  name: String!
+  age: Int
+
+  # ===== вложенные ресурсы (заменяют отдельные REST-эндпоинты) =====
+
+  """
+  Документы клиента.
+  Эквивалент REST: `GET /clients/{id}/documents`.
+  Ленивый резолвер: выполняется и считается только если клиент
+  явно запросил это поле.
+  """
+  documents(filter: DocumentFilter): [Document!]!
+
+  """
+  Родственники клиента.
+  Эквивалент REST: `GET /clients/{id}/relatives`.
+  """
+  relatives(filter: RelativeFilter): [Relative!]!
+
+  # ===== задел под рост карточки (часть из ~500 атрибутов) =====
+
+  """Контактные каналы (телефон/почта/мессенджеры)."""
+  contacts(filter: ContactFilter): [Contact!]!
+
+  """Адреса (регистрации/проживания/почтовый)."""
+  addresses(filter: AddressFilter): [Address!]!
+}
+
+
+"""
+Документ клиента.
+Соответствует `Document` из Swagger-контракта.
+"""
+type Document {
+  id: ID!
+  type: DocumentType!
+  number: String!
+  issueDate: Date
+  expiryDate: Date
+}
+
+
+"""
+Родственник клиента.
+Соответствует `Relative` из Swagger-контракта; добавлена графовая
+навигация к самому клиенту-родственнику, если он есть в системе.
+"""
+type Relative {
+  id: ID!
+  relationType: RelationType!
+  name: String!
+  age: Int
+
+  """
+  Если родственник тоже зарегистрирован как клиент — ссылка на его
+  карточку. В REST для этого пришлось бы делать ещё один запрос.
+  """
+  client: Client
+}
+
+
+# ----------------------------------------------------------------------
+# ДОПОЛНИТЕЛЬНЫЕ ТИПЫ (задел под расширение карточки)
+# ----------------------------------------------------------------------
+
+type Contact {
+  id: ID!
+  type: ContactType!
+  value: String!
+  isPrimary: Boolean!
+}
+
+type Address {
+  id: ID!
+  type: AddressType!
+  country: String!
+  region: String
+  city: String!
+  street: String!
+  building: String
+  apartment: String
+  postalCode: String
+}
+
+
+# ----------------------------------------------------------------------
+# INPUT-ТИПЫ
+# ----------------------------------------------------------------------
+
+input ClientFilter {
+  nameContains: String
+  ageMin: Int
+  ageMax: Int
+}
+
+input DocumentFilter {
+  types: [DocumentType!]
+  """Действителен на указанную дату (`expiryDate >= validOn` или `expiryDate == null`)."""
+  validOn: Date
+}
+
+input RelativeFilter {
+  relationTypes: [RelationType!]
+}
+
+input ContactFilter {
+  types: [ContactType!]
+  primaryOnly: Boolean
+}
+
+input AddressFilter {
+  types: [AddressType!]
+}
+
+"""Cursor-based пагинация (Relay-style)."""
+input PageInput {
+  limit: Int = 20
+  cursor: String
+}
+
+
+# ----------------------------------------------------------------------
+# CONNECTION (Relay-style)
+# ----------------------------------------------------------------------
+
+type ClientConnection {
+  edges: [ClientEdge!]!
+  pageInfo: PageInfo!
+}
+
+type ClientEdge {
+  cursor: String!
+  node: Client!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  endCursor: String
+}

@@ -1,0 +1,248 @@
+<mxfile host="drawio-plugin" modified="2026-04-26T14:26:13.508Z" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36" version="22.1.22" etag="VynJWivhg7I9YUzrs6_M" type="embed">
+  <diagram name="InsureTech_osago_to-be" id="containers-osago">
+    <mxGraphModel dx="696" dy="648" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2900" pageHeight="2000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="InsureTech — Container Diagram (C4) — продажа ОСАГО онлайн (доработка Task 3)&#xa;Зелёный — Kafka events, синий — REST, оранжевый — SSE, фиолетовый — новый контейнер. Паттерны: RL/CB/R/T/B." style="text;html=1;align=center;verticalAlign=middle;fontSize=16;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="600" y="10" width="1700" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="user" value="Клиент&#xa;[Person]&#xa;&#xa;Создаёт заявку&#xa;на ОСАГО онлайн" style="shape=umlActor;html=1;fillColor=#08427B;strokeColor=#073B6F;fontColor=#FFFFFF;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="120" y="120" width="80" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="systemBoundary" value="InsureTech (программная система)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#0B3D62;dashed=1;fontSize=14;fontStyle=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=10;" parent="1" vertex="1">
+          <mxGeometry x="280" y="80" width="2100" height="1670" as="geometry" />
+        </mxCell>
+        <mxCell id="webapp" value="Web Application&#xa;[Container: SPA / React]&#xa;&#xa;UI ОСАГО:&#xa; • POST заявки&#xa; • SSE-стрим офферов&#xa;   (отрисовка по мере&#xa;    поступления)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1168BD;strokeColor=#0B5394;fontColor=#FFFFFF;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="320" y="160" width="220" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="apiGateway" value="API Gateway / Ingress (Envoy)&#xa;[Container]&#xa;&#xa;Auth (JWT), TLS,&#xa;маршрутизация,&#xa;поддержка SSE&#xa;(длинные соединения)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1168BD;strokeColor=#0B5394;fontColor=#FFFFFF;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="620" y="160" width="220" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="patRL" value="RL" style="ellipse;whiteSpace=wrap;html=1;fillColor=#0B5394;fontColor=#FFFFFF;strokeColor=#08427B;fontStyle=1;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="690" y="340" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="patRLLabel" value="Rate Limit&#xa;(distributed,&#xa;на Redis):&#xa;POST /osago&#xa;= 1 req/min/userId" style="text;html=1;align=left;fontSize=9;" parent="1" vertex="1">
+          <mxGeometry x="740" y="340" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="coreApp" value="core-app&#xa;[Container: Backend service]&#xa;&#xa;ОСАГО:&#xa; • POST /osago/applications (REST)&#xa; • GET /osago/applications/{id}&#xa;   /offers/stream (SSE)&#xa; • Producer команд CreateOsago&#xa;   через Outbox в Kafka&#xa; • Consumer событий offers&#xa;   из Kafka → SSE → браузер" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1168BD;strokeColor=#0B5394;fontColor=#FFFFFF;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="940" y="140" width="280" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="coreAppDB" value="core-app DB&#xa;[PostgreSQL]&#xa;&#xa;Полисы, заявки ОСАГО,&#xa;офферы (локальная&#xa;витрина для SSE)." style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#1168BD;strokeColor=#0B5394;fontColor=#FFFFFF;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="980" y="430" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="coreOutbox" value="outbox&#xa;(в core-app DB)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#E69138;fontColor=#000000;fontSize=10;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1190" y="450" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="coreOutboxPublisher" value="core-app outbox-publisher&#xa;[Container: Worker]&#xa;&#xa;Читает outbox в TX,&#xa;публикует команды/&#xa;события в Kafka" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#9673A6;strokeColor=#6A3A95;fontColor=#FFFFFF;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="940" y="600" width="240" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="redis" value="Managed Redis (Pub/Sub)&#xa;[Container: cache + pub/sub]&#xa;&#xa;Распределённый Rate Limit&#xa;(token bucket для API GW).&#xa;Pub/Sub fan-out офферов&#xa;между подами core-app:&#xa;любой pod, получивший&#xa;событие из Kafka, паблишит&#xa;в канал osago.offers.{appId};&#xa;pod с открытым SSE-сокетом&#xa;на этот appId — подписан." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1168BD;strokeColor=#0B5394;fontColor=#FFFFFF;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="1280" y="600" width="240" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="clientInfo" value="client-info&#xa;[Container]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1168BD;strokeColor=#0B5394;fontColor=#FFFFFF;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="320" y="430" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="clientInfoDB" value="client-info DB&#xa;[PostgreSQL]" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#1168BD;strokeColor=#0B5394;fontColor=#FFFFFF;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="350" y="540" width="160" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="settlement" value="ins-comp-settlement&#xa;[Container]&#xa;&#xa;Подписан на&#xa;policies.events,&#xa;products.events" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1168BD;strokeColor=#0B5394;fontColor=#FFFFFF;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="1580" y="160" width="220" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="settlementDB" value="settlement DB" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#1168BD;strokeColor=#0B5394;fontColor=#FFFFFF;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="1610" y="300" width="160" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="aggregator" value="ins-product-aggregator&#xa;[Container]&#xa;&#xa;Per-company poller,&#xa;Outbox →&#xa;products.events" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1168BD;strokeColor=#0B5394;fontColor=#FFFFFF;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="1860" y="160" width="220" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="aggregatorDB" value="aggregator DB" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#1168BD;strokeColor=#0B5394;fontColor=#FFFFFF;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="1890" y="300" width="160" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="osagoAggr" value="osago-aggregator&#xa;[Container: Backend service] — НОВЫЙ&#xa;&#xa; • Consumer команд из&#xa;   osago.applications.commands&#xa; • Per-company concurrent&#xa;   запросы во все страховые&#xa;   (POST /quotes, GET /quotes/{id})&#xa; • Поллинг ответа в рамках&#xa;   60-секундного бюджета&#xa; • Outbox → osago.offers.events" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#9673A6;strokeColor=#6A3A95;fontColor=#FFFFFF;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="1580" y="430" width="280" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="osagoAggrDB" value="osago-aggregator DB&#xa;[PostgreSQL] — НОВАЯ&#xa;&#xa;Заявки ОСАГО,&#xa;маппинг applicationId →&#xa;externalId per страховой,&#xa;офферы, статусы." style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#9673A6;strokeColor=#6A3A95;fontColor=#FFFFFF;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="1610" y="730" width="220" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="osagoOutbox" value="outbox&#xa;(в osago-aggregator DB)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#E69138;fontColor=#000000;fontSize=10;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1840" y="750" width="160" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="osagoOutboxPublisher" value="osago-aggregator outbox-publisher&#xa;[Container: Worker]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#9673A6;strokeColor=#6A3A95;fontColor=#FFFFFF;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="1580" y="870" width="280" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="patCB" value="CB" style="ellipse;whiteSpace=wrap;html=1;fillColor=#B85450;fontColor=#FFFFFF;strokeColor=#80251A;fontStyle=1;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="1900" y="500" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="patR" value="R" style="ellipse;whiteSpace=wrap;html=1;fillColor=#82B366;fontColor=#FFFFFF;strokeColor=#3F6D2A;fontStyle=1;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="1950" y="500" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="patT" value="T" style="ellipse;whiteSpace=wrap;html=1;fillColor=#D6B656;fontColor=#FFFFFF;strokeColor=#947100;fontStyle=1;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="2000" y="500" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="patB" value="B" style="ellipse;whiteSpace=wrap;html=1;fillColor=#9673A6;fontColor=#FFFFFF;strokeColor=#432D57;fontStyle=1;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="2050" y="500" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="patExtLabel" value="Patterns на каждый внешний REST-вызов:&#xa;• CB — Circuit Breaker per insurance company&#xa;• R — Retry с exp.backoff (на 5xx и сети)&#xa;• T — Timeout: per-call ≤ 5–10 сек,&#xa;   total budget ≤ 60 сек (требование бизнеса)&#xa;• B — Bulkhead: изолированные пулы соединений&#xa;   per insurance company" style="text;html=1;align=left;fontSize=9;" parent="1" vertex="1">
+          <mxGeometry x="1900" y="540" width="320" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="patSSET" value="T" style="ellipse;whiteSpace=wrap;html=1;fillColor=#D6B656;fontColor=#FFFFFF;strokeColor=#947100;fontStyle=1;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="600" y="240" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="kafka" value="Apache Kafka&#xa;(Yandex Managed Service for Apache Kafka)&#xa;[Event Streaming Platform]&#xa;RF=3, min.insync.replicas=2, acks=all, Schema Registry" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#9673A6;strokeColor=#6A3A95;fontColor=#FFFFFF;fontSize=12;fontStyle=1;verticalAlign=top;" parent="1" vertex="1">
+          <mxGeometry x="320" y="1020" width="2040" height="280" as="geometry" />
+        </mxCell>
+        <mxCell id="topicProducts" value="products.events&#xa;(из Task 3)&#xa;ProductUpdated/Removed&#xa;key=productId" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6A3A95;fontColor=#000000;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="360" y="1080" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="topicPolicies" value="policies.events&#xa;(из Task 3)&#xa;PolicyIssued, PolicyCancelled&#xa;key=policyId" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6A3A95;fontColor=#000000;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="600" y="1080" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="topicOsagoCommands" value="osago.applications.commands — НОВЫЙ&#xa;CreateOsagoApplication&#xa;key=applicationId&#xa;(core-app → osago-aggregator)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#E69138;fontColor=#000000;fontSize=10;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="900" y="1080" width="280" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="topicOsagoOffers" value="osago.offers.events — НОВЫЙ&#xa;OsagoOfferReceived,&#xa;OsagoOfferRejected,&#xa;OsagoOfferTimeout&#xa;key=applicationId&#xa;(osago-aggregator → core-app)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#E69138;fontColor=#000000;fontSize=10;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1200" y="1080" width="280" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="topicDLQ" value="DLQ-топики&#xa;*.dlq для каждого" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6A3A95;fontColor=#000000;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="1500" y="1080" width="180" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="topicSchemaReg" value="Schema Registry&#xa;(Avro / Protobuf,&#xa;backward-compatible)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6A3A95;fontColor=#000000;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="1700" y="1080" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="kafkaPartNote" value="Партиционирование osago.* по applicationId&#xa;→ events для одной заявки попадают в одну партицию&#xa;→ их получает один pod core-app в consumer group;&#xa;он публикует в Redis Pub/Sub для fan-out на pod, который держит SSE-сокет." style="text;html=1;fontSize=10;align=left;" parent="1" vertex="1">
+          <mxGeometry x="900" y="1200" width="900" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="extBoundary" value="Внешние страховые компании (5 + 5 планируется)&#xa;Каждая: REST API&#xa;  POST /osago/quotes  — создать заявку,&#xa;  GET /osago/quotes/{id}  — получить предложение." style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#999999;dashed=1;fontSize=11;fontStyle=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=10;" parent="1" vertex="1">
+          <mxGeometry x="2200" y="430" width="180" height="540" as="geometry" />
+        </mxCell>
+        <mxCell id="ins1" value="Страховая 1&#xa;[External]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#777777;fontColor=#FFFFFF;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="2220" y="500" width="140" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ins2" value="Страховая 2 [External]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#777777;fontColor=#FFFFFF;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="2220" y="560" width="140" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ins3" value="Страховая 3 [External]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#777777;fontColor=#FFFFFF;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="2220" y="610" width="140" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ins4" value="Страховая 4 [External]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#777777;fontColor=#FFFFFF;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="2220" y="660" width="140" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ins5" value="Страховая 5 [External]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#999999;strokeColor=#777777;fontColor=#FFFFFF;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="2220" y="710" width="140" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="insN" value="Страховые 6...10&#xa;(планируются)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#cccccc;strokeColor=#777777;fontColor=#000000;fontSize=10;dashed=1;" parent="1" vertex="1">
+          <mxGeometry x="2220" y="770" width="140" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="eUserWeb" value="HTTPS" style="endArrow=classic;html=1;fontSize=10;" parent="1" source="user" target="webapp" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eWebGwPost" value="POST /osago/applications&#xa;[REST/JSON]" style="endArrow=classic;html=1;fontSize=10;" parent="1" source="webapp" target="apiGateway" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="580" y="200" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eWebGwSSE" value="GET /osago/applications/{id}&#xa;/offers/stream  [SSE]&#xa;text/event-stream, long-lived" style="endArrow=classic;html=1;strokeColor=#E69138;strokeWidth=2;fontSize=10;fontStyle=1;dashed=0;" parent="1" source="apiGateway" target="webapp" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="580" y="290" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eGwCore" value="REST + SSE (proxy pass)" style="endArrow=classic;html=1;fontSize=10;" parent="1" source="apiGateway" target="coreApp" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eCoreDB" value="JDBC&#xa;application + outbox row&#xa;в одной TX" style="endArrow=classic;html=1;strokeColor=#E69138;fontSize=10;fontStyle=1;" parent="1" source="coreApp" target="coreAppDB" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eCorePubCommands" value="Produce&#xa;CreateOsagoApplication" style="endArrow=classic;html=1;strokeColor=#82B366;strokeWidth=2;fontSize=10;fontStyle=1;" parent="1" source="coreOutboxPublisher" target="topicOsagoCommands" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eCorePubPolicies" value="Produce&#xa;PolicyIssued (Task 3)" style="endArrow=classic;html=1;strokeColor=#82B366;strokeWidth=2;fontSize=10;" parent="1" source="coreOutboxPublisher" target="topicPolicies" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eCorePubRead" value="SELECT/UPDATE outbox" style="endArrow=classic;html=1;strokeColor=#E69138;fontSize=10;dashed=1;" parent="1" source="coreOutboxPublisher" target="coreAppDB" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eCoreConsumeOffers" value="Consume&#xa;OsagoOffer*&#xa;→ Redis Pub/Sub fan-out&#xa;→ SSE" style="endArrow=classic;html=1;strokeColor=#82B366;strokeWidth=2;fontSize=10;fontStyle=1;" parent="1" source="topicOsagoOffers" target="coreApp" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1340" y="900" />
+              <mxPoint x="1340" y="500" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eCoreConsumeProducts" value="Consume&#xa;ProductUpdated (Task 3)" style="endArrow=classic;html=1;strokeColor=#82B366;strokeWidth=2;fontSize=10;dashed=1;" parent="1" source="topicProducts" target="coreApp" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eOsagoConsumeCmds" value="Consume&#xa;CreateOsagoApplication" style="endArrow=classic;html=1;strokeColor=#82B366;strokeWidth=2;fontSize=10;fontStyle=1;" parent="1" source="topicOsagoCommands" target="osagoAggr" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1280" y="950" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eOsagoDB" value="JDBC&#xa;state + outbox в одной TX" style="endArrow=classic;html=1;strokeColor=#E69138;fontSize=10;fontStyle=1;" parent="1" source="osagoAggr" target="osagoAggrDB" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eOsagoPubOffers" value="Produce&#xa;OsagoOffer*&#xa;(at-least-once)" style="endArrow=classic;html=1;strokeColor=#82B366;strokeWidth=2;fontSize=10;fontStyle=1;" parent="1" source="osagoOutboxPublisher" target="topicOsagoOffers" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eOsagoPubRead" value="SELECT/UPDATE outbox" style="endArrow=classic;html=1;strokeColor=#E69138;fontSize=10;dashed=1;" parent="1" source="osagoOutboxPublisher" target="osagoAggrDB" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eOsagoExt1" value="POST /osago/quotes&#xa;GET  /osago/quotes/{id}&#xa;[REST] — параллельно&#xa;на каждую страховую,&#xa;CB+R+T+B" style="endArrow=classic;html=1;dashed=1;fontSize=9;fontStyle=1;" parent="1" source="osagoAggr" target="ins1" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eOsagoExt2" style="endArrow=classic;html=1;dashed=1;" parent="1" source="osagoAggr" target="ins2" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eOsagoExt3" style="endArrow=classic;html=1;dashed=1;" parent="1" source="osagoAggr" target="ins3" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eOsagoExt4" style="endArrow=classic;html=1;dashed=1;" parent="1" source="osagoAggr" target="ins4" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eOsagoExt5" style="endArrow=classic;html=1;dashed=1;" parent="1" source="osagoAggr" target="ins5" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eOsagoExtN" style="endArrow=classic;html=1;dashed=1;strokeColor=#999999;" parent="1" source="osagoAggr" target="insN" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eCoreRedis" value="Pub/Sub:&#xa;publish offer на канал&#xa;osago.offers.{appId};&#xa;subscribe SSE-pod-ом" style="endArrow=classic;html=1;startArrow=classic;startSize=8;fontSize=10;" parent="1" source="coreApp" target="redis" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eGwRedis" value="rate-limit&#xa;counters" style="endArrow=classic;html=1;dashed=1;fontSize=10;" parent="1" source="apiGateway" target="redis" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="730" y="400" />
+              <mxPoint x="1400" y="400" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eCoreClient" value="REST/JSON" style="endArrow=classic;html=1;fontSize=10;" parent="1" source="coreApp" target="clientInfo" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eSettleProducts" value="Consume&#xa;policies.events,&#xa;products.events" style="endArrow=classic;html=1;strokeColor=#82B366;strokeWidth=2;fontSize=10;dashed=1;" parent="1" source="topicPolicies" target="settlement" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eSettleDB" style="endArrow=classic;html=1;fontSize=10;" parent="1" source="settlement" target="settlementDB" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eAggDB" style="endArrow=classic;html=1;fontSize=10;" parent="1" source="aggregator" target="aggregatorDB" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eClientDB" style="endArrow=classic;html=1;fontSize=10;" parent="1" source="clientInfo" target="clientInfoDB" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="decisions" value="ПРИНЯТЫЕ РЕШЕНИЯ&#xa;&#xa;1. osago-aggregator: ДА, нужна собственная БД (PostgreSQL)&#xa;   • Состояние заявки: applicationId → externalId per-страховая, статусы запросов и пришедших офферов.&#xa;   • Идемпотентность Kafka-команд (eventId как natural key — дубликат не создаёт новой заявки в страховой).&#xa;   • Outbox-таблица для надёжной публикации событий offers (паттерн Transactional Outbox, как в Task 3).&#xa;   • Перезапуск pod-а не теряет состояние: после рестарта сервис перепрочитает незавершённые заявки и продолжит опрос.&#xa;&#xa;2. API между core-app и osago-aggregator: Apache Kafka (НЕ REST)&#xa;   • core-app публикует команду CreateOsagoApplication в osago.applications.commands через Outbox.&#xa;   • osago-aggregator публикует события OsagoOfferReceived/Rejected/Timeout в osago.offers.events через Outbox.&#xa;   • Почему не REST: пик 2 500 пользователей × ~10 страховых = до 25 000 параллельных интеграций; синхронный REST между нашими сервисами создаст пул-thread-blocking в core-app и общий bottleneck. Kafka даёт буфер и независимое масштабирование.&#xa;   • Партиционирование по applicationId: всё, что относится к одной заявке, попадает в одну партицию → один pod core-app → корректный порядок и легче дедуп.&#xa;&#xa;3. API между web-app и core-app: REST + Server-Sent Events (SSE)&#xa;   • POST /osago/applications — обычный REST: возвращает applicationId сразу, не ждёт страховых.&#xa;   • GET /osago/applications/{id}/offers/stream — SSE: long-lived HTTP-соединение, сервер пушит события &quot;offer-received&quot; по мере их прихода. Браузер рендерит каждый оффер мгновенно.&#xa;   • Почему SSE, а не WebSocket: одностороннее push (сервер → браузер) — этого достаточно. SSE проще, авто-reconnect из коробки, проходит через любые HTTP-прокси. WebSocket взяли бы, если бы потребовался полнодуплекс.&#xa;   • Это новая стрелка на схеме (оранжевая, от API Gateway к Web App).&#xa;&#xa;4. Учёт нескольких реплик сервисов&#xa;   • API Gateway: distributed Rate Limit через Managed Redis (token bucket) — иначе при N подах эффективный лимит = N × лимит-в-конфиге.&#xa;   • core-app: SSE-сокет «прибит» к одному pod, но Kafka-консюмер раздаёт партиции по подам в группе → нужен fan-out события на pod, который держит SSE для данного applicationId. Решение — Redis Pub/Sub-канал osago.offers.{applicationId}: pod, получивший событие из Kafka, паблишит в канал; pod, держащий SSE — подписан. Отдельный canonical путь без сложной маршрутизации через ALB.&#xa;   • osago-aggregator: Kafka consumer group распределяет команды по подам автоматически. State-машина заявки — в БД, поэтому любой pod может её продолжить. Idempotency keys обязательны.&#xa;   • Circuit Breaker: per-pod (in-memory). Отдельные pod-ы независимо могут открыть/закрыть CB; при 10+ подах это даёт желаемую защиту от каскада без распределённого CB-storage.&#xa;&#xa;5. Паттерны отказоустойчивости (см. значки на схеме)&#xa;   • RL — Rate Limit на API Gateway → core-app: 1 заявка ОСАГО/мин/userId, общий QPS на endpoint, защита от boт-ов.&#xa;   • T  — Timeout на SSE: общий бюджет 75 сек (60 сек + запас), keep-alive pings раз в 15 сек.&#xa;   • CB — Circuit Breaker per insurance company: открываем при error-rate &gt; 50% за 1 мин, half-open через 30 сек. Pod-локально.&#xa;   • R  — Retry на ошибки сети/5xx с exp.backoff: 3 попытки, jitter, в рамках общего таймаут-бюджета 60 сек.&#xa;   • T  — Timeout per-call: HTTP-таймаут 5–10 сек (позволяет 2–3 ретрая в 60-сек бюджете).&#xa;   • B  — Bulkhead: отдельные пулы соединений per insurance company; затыкание одной не съест ресурсы для остальных.&#xa;   • RL внутри osago-aggregator на исходящие к страховой — опционально, если у страховой есть жёсткие лимиты QPS." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontColor=#000000;fontSize=11;align=left;verticalAlign=top;spacingLeft=12;spacingTop=12;" parent="1" vertex="1">
+          <mxGeometry x="320" y="1340" width="2040" height="380" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="ЛЕГЕНДА&#xa;&#xa;[Container] — синий — существующий контейнер InsureTech&#xa;[Container] — фиолетовый — новый контейнер (Task 3, Task 4)&#xa;[Person] — тёмно-синий — пользователь&#xa;[External] — серый — внешняя страховая компания&#xa;Оранжевая рамка — изменения, связанные с Outbox&#xa;━━ обычная REST/JDBC связь&#xa;━━ зелёная — Kafka produce/consume&#xa;━━ оранжевая — SSE&#xa;┄┄ пунктир — асинхронный/опросный&#xa;&#xa;Паттерны (значки на стрелках):&#xa;RL — Rate Limit (синий)&#xa;CB — Circuit Breaker (красный)&#xa;R  — Retry (зелёный)&#xa;T  — Timeout (жёлтый)&#xa;B  — Bulkhead (фиолетовый)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=10;align=left;verticalAlign=top;spacingLeft=10;spacingTop=10;" parent="1" vertex="1">
+          <mxGeometry x="2100" y="1340" width="260" height="380" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

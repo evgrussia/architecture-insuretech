@@ -1,0 +1,18 @@
+================================================================
+  ОЙ-ДЕТАЛИ: Pod scaletestapp-7f7f9969c5-7nkmj
+================================================================
+      Started:      Sun, 26 Apr 2026 13:44:16 +0000
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Sun, 26 Apr 2026 13:39:11 +0000
+      Finished:     Sun, 26 Apr 2026 13:44:15 +0000
+    Ready:          True
+    Restart Count:  1
+    Limits:
+      cpu:     200m
+--
+Events:
+  Type    Reason     Age                    From               Message
+  ----    ------     ----                   ----               -------
+  Normal  Scheduled  9m43s                  default-scheduler  Successfully assigned default/scaletestapp-7f7f9969c5-7nkmj to minikube
