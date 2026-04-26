@@ -1,0 +1,9 @@
+[2026-04-26 13:44:30,981] DESKTOP-BUREGHM/INFO/locust.main: Starting Locust 2.43.4
+[2026-04-26 13:44:30,984] DESKTOP-BUREGHM/INFO/locust.main: Run time limit set to 180 seconds
+[2026-04-26 13:44:30,986] DESKTOP-BUREGHM/WARNING/locust.runners: Your selected spawn rate is very high (>100), and this is known to sometimes cause issues. Do you really need to ramp up that fast?
+[2026-04-26 13:44:30,986] DESKTOP-BUREGHM/INFO/locust.runners: Ramping to 3000 users at a rate of 200.00 per second
+[2026-04-26 13:44:45,121] DESKTOP-BUREGHM/INFO/locust.runners: All users spawned: {"WebsiteUser": 3000} (3000 total users)
+[2026-04-26 13:45:01,184] DESKTOP-BUREGHM/WARNING/root: CPU usage above 90%! This may constrain your throughput and may even give inconsistent response time measurements! See https://docs.locust.io/en/stable/running-distributed.html for how to distribute the load over multiple CPU cores or machines
+[2026-04-26 13:47:30,367] DESKTOP-BUREGHM/INFO/locust.main: --run-time limit reached, shutting down
+[2026-04-26 13:47:31,301] DESKTOP-BUREGHM/WARNING/locust.runners: CPU usage was too high at some point during the test! See https://docs.locust.io/en/stable/running-distributed.html for how to distribute the load over multiple CPU cores or machines
+[2026-04-26 13:47:31,301] DESKTOP-BUREGHM/INFO/locust.main: Shutting down (exit code 1)

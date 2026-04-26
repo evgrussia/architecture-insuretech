@@ -1,0 +1,3 @@
+Method,Name,Error,Occurrences
+GET,/,"ConnectionRefusedError(10061, '[WinError 10061] Подключение не установлено, т.к. конечный компьютер отверг запрос на подключение.')",70803
+GET,/,"ConnectionResetError(10054, 'Удаленный хост принудительно разорвал существующее подключение', None, 10054, None)",26337

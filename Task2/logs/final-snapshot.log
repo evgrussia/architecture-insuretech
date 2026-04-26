@@ -1,0 +1,88 @@
+================================================================
+  ИТОГОВЫЙ СНИМОК СОСТОЯНИЯ HPA / Pods / Events
+  Время: Sun Apr 26 13:47:33 UTC 2026
+================================================================
+
+### kubectl get hpa scaletestapp ###
+NAME           REFERENCE                 TARGETS           MINPODS   MAXPODS   REPLICAS   AGE
+scaletestapp   Deployment/scaletestapp   memory: 77%/80%   1         10        3          8m33s
+
+### kubectl describe hpa scaletestapp ###
+Name:                                                     scaletestapp
+Namespace:                                                default
+Labels:                                                   <none>
+Annotations:                                              <none>
+CreationTimestamp:                                        Sun, 26 Apr 2026 13:39:00 +0000
+Reference:                                                Deployment/scaletestapp
+Metrics:                                                  ( current / target )
+  resource memory on pods  (as a percentage of request):  77% (16291157333m) / 80%
+Min replicas:                                             1
+Max replicas:                                             10
+Behavior:
+  Scale Up:
+    Stabilization Window: 0 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Percent  Value: 100  Period: 15 seconds
+      - Type: Pods     Value: 2    Period: 15 seconds
+  Scale Down:
+    Stabilization Window: 60 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Percent  Value: 50  Period: 30 seconds
+Deployment pods:       3 current / 3 desired
+Conditions:
+  Type            Status  Reason              Message
+  ----            ------  ------              -------
+  AbleToScale     True    ReadyForNewScale    recommended size matches current size
+  ScalingActive   True    ValidMetricFound    the HPA was able to successfully calculate a replica count from memory resource utilization (percentage of request)
+  ScalingLimited  False   DesiredWithinRange  the desired count is within the acceptable range
+Events:
+  Type     Reason                        Age                    From                       Message
+  ----     ------                        ----                   ----                       -------
+  Warning  FailedGetResourceMetric       7m33s (x4 over 8m18s)  horizontal-pod-autoscaler  failed to get memory utilization: unable to get metrics for resource memory: unable to fetch metrics from resource metrics API: the server is currently unable to handle the request (get pods.metrics.k8s.io)
+  Warning  FailedComputeMetricsReplicas  7m33s (x4 over 8m18s)  horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get memory resource metric value: failed to get memory utilization: unable to get metrics for resource memory: unable to fetch metrics from resource metrics API: the server is currently unable to handle the request (get pods.metrics.k8s.io)
+  Normal   SuccessfulRescale             3m18s                  horizontal-pod-autoscaler  New size: 2; reason: memory resource utilization (percentage of request) above target
+  Normal   SuccessfulRescale             2m18s                  horizontal-pod-autoscaler  New size: 3; reason: memory resource utilization (percentage of request) above target
+
+### kubectl get deploy scaletestapp ###
+NAME           READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS     IMAGES                                         SELECTOR
+scaletestapp   3/3     3            3           8m33s   scaletestapp   ghcr.io/yandex-practicum/scaletestapp:latest   app=scaletestapp
+
+### kubectl get pods -l app=scaletestapp -o wide ###
+NAME                            READY   STATUS    RESTARTS        AGE     IP           NODE       NOMINATED NODE   READINESS GATES
+scaletestapp-7f7f9969c5-7nkmj   1/1     Running   1 (3m18s ago)   8m33s   10.244.0.4   minikube   <none>           <none>
+scaletestapp-7f7f9969c5-86sxx   1/1     Running   0               3m18s   10.244.0.5   minikube   <none>           <none>
+scaletestapp-7f7f9969c5-bnkpl   1/1     Running   0               2m18s   10.244.0.6   minikube   <none>           <none>
+
+### kubectl top pods -l app=scaletestapp ###
+NAME                            CPU(cores)   MEMORY(bytes)   
+scaletestapp-7f7f9969c5-7nkmj   29m          15Mi            
+scaletestapp-7f7f9969c5-86sxx   50m          24Mi            
+scaletestapp-7f7f9969c5-bnkpl   7m           6Mi             
+
+### kubectl get events (для scaletestapp / hpa) — sorted ###
+8m34s       Normal    Scheduled                      pod/scaletestapp-7f7f9969c5-7nkmj      Successfully assigned default/scaletestapp-7f7f9969c5-7nkmj to minikube
+8m34s       Normal    Pulling                        pod/scaletestapp-7f7f9969c5-7nkmj      Pulling image "ghcr.io/yandex-practicum/scaletestapp:latest"
+8m34s       Normal    ScalingReplicaSet              deployment/scaletestapp                Scaled up replica set scaletestapp-7f7f9969c5 from 0 to 1
+8m34s       Normal    SuccessfulCreate               replicaset/scaletestapp-7f7f9969c5     Created pod: scaletestapp-7f7f9969c5-7nkmj
+8m23s       Normal    Pulled                         pod/scaletestapp-7f7f9969c5-7nkmj      Successfully pulled image "ghcr.io/yandex-practicum/scaletestapp:latest" in 3.914s (10.56s including waiting). Image size: 10812525 bytes.
+7m34s       Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/scaletestapp   invalid metrics (1 invalid out of 1), first error is: failed to get memory resource metric value: failed to get memory utilization: unable to get metrics for resource memory: unable to fetch metrics from resource metrics API: the server is currently unable to handle the request (get pods.metrics.k8s.io)
+7m34s       Warning   FailedGetResourceMetric        horizontalpodautoscaler/scaletestapp   failed to get memory utilization: unable to get metrics for resource memory: unable to fetch metrics from resource metrics API: the server is currently unable to handle the request (get pods.metrics.k8s.io)
+3m19s       Normal    Created                        pod/scaletestapp-7f7f9969c5-86sxx      Container created
+3m19s       Normal    Started                        pod/scaletestapp-7f7f9969c5-86sxx      Container started
+3m19s       Normal    ScalingReplicaSet              deployment/scaletestapp                Scaled up replica set scaletestapp-7f7f9969c5 from 1 to 2
+3m19s       Normal    SuccessfulRescale              horizontalpodautoscaler/scaletestapp   New size: 2; reason: memory resource utilization (percentage of request) above target
+3m19s       Normal    Scheduled                      pod/scaletestapp-7f7f9969c5-86sxx      Successfully assigned default/scaletestapp-7f7f9969c5-86sxx to minikube
+3m19s       Normal    SuccessfulCreate               replicaset/scaletestapp-7f7f9969c5     Created pod: scaletestapp-7f7f9969c5-86sxx
+3m19s       Normal    Pulled                         pod/scaletestapp-7f7f9969c5-86sxx      Container image "ghcr.io/yandex-practicum/scaletestapp:latest" already present on machine and can be accessed by the pod
+3m18s       Normal    Pulled                         pod/scaletestapp-7f7f9969c5-7nkmj      Container image "ghcr.io/yandex-practicum/scaletestapp:latest" already present on machine and can be accessed by the pod
+3m18s       Normal    Created                        pod/scaletestapp-7f7f9969c5-7nkmj      Container created
+3m18s       Normal    Started                        pod/scaletestapp-7f7f9969c5-7nkmj      Container started
+2m19s       Normal    SuccessfulCreate               replicaset/scaletestapp-7f7f9969c5     Created pod: scaletestapp-7f7f9969c5-bnkpl
+2m19s       Normal    Pulled                         pod/scaletestapp-7f7f9969c5-bnkpl      Container image "ghcr.io/yandex-practicum/scaletestapp:latest" already present on machine and can be accessed by the pod
+2m19s       Normal    Scheduled                      pod/scaletestapp-7f7f9969c5-bnkpl      Successfully assigned default/scaletestapp-7f7f9969c5-bnkpl to minikube
+2m19s       Normal    SuccessfulRescale              horizontalpodautoscaler/scaletestapp   New size: 3; reason: memory resource utilization (percentage of request) above target
+2m19s       Normal    ScalingReplicaSet              deployment/scaletestapp                Scaled up replica set scaletestapp-7f7f9969c5 from 2 to 3
+2m18s       Normal    Started                        pod/scaletestapp-7f7f9969c5-bnkpl      Container started
+2m18s       Normal    Created                        pod/scaletestapp-7f7f9969c5-bnkpl      Container created
